@@ -44,8 +44,8 @@ document.getElementById('loginForm').addEventListener('submit', function(e) {
             localStorage.removeItem('rememberedEmail');
         }
         
-        // Redirect to homepage
-        window.location.href = 'homepage.html';
+        // Redirect to homepage immediately
+        window.location.replace('homepage.html');
     } else {
         alert('Invalid email or password. Try:\nAdmin: admin@example.com / admin123\nUser: user@example.com / user123');
     }
