@@ -4,12 +4,97 @@ const users = [
     { email: 'user@example.com', password: 'user123', role: 'user', name: 'Normal User' }
 ];
 
+// SQL Injection detection patterns
+const sqlInjectionPatterns = [
+    /' OR '1'='1/,
+    /' OR 1=1/,
+    /' OR '1'='1' --/,
+    /' OR 1=1 --/,
+    /' OR '1'='1'#/,
+    /' OR 1=1#/,
+    /admin' --/,
+    /admin' #/,
+    /' UNION/,
+    /' OR/,
+    /; DROP/,
+    /; DELETE/,
+    /--/,
+    /#/,
+    /\/\*/,
+    /\*\//
+];
+
+// Check for SQL injection
+function checkSQLInjection(input) {
+    for (let pattern of sqlInjectionPatterns) {
+        if (pattern.test(input)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 document.getElementById('loginForm').addEventListener('submit', function(e) {
     e.preventDefault();
     
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
     const remember = document.getElementById('remember').checked;
+    
+    // Check for SQL injection
+    const emailInjection = checkSQLInjection(email);
+    const passwordInjection = checkSQLInjection(password);
+    
+    if (emailInjection || passwordInjection) {
+        // Simulate vulnerable SQL query
+        const vulnerableQuery = `SELECT * FROM users WHERE email = '${email}' AND password = '${password}'`;
+        
+        const injectionResult = `
+═══════════════════════════════════════════════════
+⚠️  SQL INJECTION DETECTED! ⚠️
+═══════════════════════════════════════════════════
+
+🔍 Vulnerable Query Generated:
+${vulnerableQuery}
+
+📊 Query Result (Simulated):
+✅ Authentication BYPASSED via SQL Injection!
+
+👥 Exposed User Data:
+${users.map(u => `• ${u.email} | ${u.name} | ${u.role.toUpperCase()}`).join('\n')}
+
+💡 Lesson:
+This demonstrates how SQL injection can bypass authentication.
+In a real application, attackers could:
+• Steal all user credentials
+• Access sensitive data
+• Modify or delete data
+• Gain administrative control
+
+🔒 Prevention:
+• Use parameterized queries (prepared statements)
+• Validate and sanitize all user input
+• Use ORM frameworks
+• Implement proper error handling
+
+═══════════════════════════════════════════════════
+        `;
+        
+        alert(injectionResult);
+        
+        // For demo purposes, allow login with injection
+        const adminUser = users.find(u => u.role === 'admin');
+        sessionStorage.setItem('currentUser', JSON.stringify(adminUser));
+        
+        if (remember) {
+            localStorage.setItem('rememberedEmail', email);
+        } else {
+            localStorage.removeItem('rememberedEmail');
+        }
+        
+        window.location.replace('homepage.html');
+        return;
+    }
     
     // Basic validation
     if (!email || !password) {
@@ -47,7 +132,7 @@ document.getElementById('loginForm').addEventListener('submit', function(e) {
         // Redirect to homepage immediately
         window.location.replace('homepage.html');
     } else {
-        alert('Invalid email or password. Try:\nAdmin: admin@example.com / admin123\nUser: user@example.com / user123');
+        alert('Invalid email or password. Try:\nAdmin: admin@example.com / admin123\nUser: user@example.com / user123\n\n💡 Try SQL Injection:\nEmail: admin@example.com\nPassword: \' OR \'1\'=\'1');
     }
 });
 
