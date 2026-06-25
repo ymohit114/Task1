@@ -1,3 +1,9 @@
+// User database (demo purposes)
+const users = [
+    { email: 'admin@example.com', password: 'admin123', role: 'admin', name: 'Admin User' },
+    { email: 'user@example.com', password: 'user123', role: 'user', name: 'Normal User' }
+];
+
 document.getElementById('loginForm').addEventListener('submit', function(e) {
     e.preventDefault();
     
@@ -24,20 +30,24 @@ document.getElementById('loginForm').addEventListener('submit', function(e) {
         return;
     }
     
-    // Simulate login (replace with actual API call)
-    console.log('Login attempt:', { email, password, remember });
+    // Check credentials against user database
+    const user = users.find(u => u.email === email && u.password === password);
     
-    // Show success message
-    alert('Login successful! (Demo mode)');
-    
-    // Clear form
-    this.reset();
-    
-    // If remember me is checked, you could save credentials (not recommended for production)
-    if (remember) {
-        localStorage.setItem('rememberedEmail', email);
+    if (user) {
+        // Store user info in session storage
+        sessionStorage.setItem('currentUser', JSON.stringify(user));
+        
+        // If remember me is checked, save email
+        if (remember) {
+            localStorage.setItem('rememberedEmail', email);
+        } else {
+            localStorage.removeItem('rememberedEmail');
+        }
+        
+        // Redirect to homepage
+        window.location.href = 'homepage.html';
     } else {
-        localStorage.removeItem('rememberedEmail');
+        alert('Invalid email or password. Try:\nAdmin: admin@example.com / admin123\nUser: user@example.com / user123');
     }
 });
 
