@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Injection - Learn & Protect</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .sql-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 12px;
+        }
+        
+        .header h1 {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+        
+        .header p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-tab {
+            padding: 12px 24px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tab:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+        
+        .nav-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .content-section {
+            display: none;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        .content-section h2 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .content-section h3 {
+            color: #555;
+            font-size: 22px;
+            margin: 30px 0 15px 0;
+        }
+        
+        .content-section p {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+        
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        
+        .code-block.vulnerable {
+            border-left: 4px solid #ff6b6b;
+        }
+        
+        .code-block.secure {
+            border-left: 4px solid #4ecdc4;
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .info-box {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .demo-box {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            padding: 30px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .demo-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-size: 16px;
+        }
+        
+        .demo-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 10px 5px;
+        }
+        
+        .demo-result {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 6px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            min-height: 100px;
+        }
+        
+        .list-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .list-item:last-child {
+            border-bottom: none;
+        }
+        
+        .list-item strong {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="sql-container">
+        <div class="header">
+            <h1>🔒 SQL Injection</h1>
+            <p>Learn about SQL Injection vulnerabilities and how to protect your applications</p>
+        </div>
+        
+        <div class="nav-tabs">
+            <div class="nav-tab active" onclick="showSection('intro')">Introduction</div>
+            <div class="nav-tab" onclick="showSection('how-it-works')">How It Works</div>
+            <div class="nav-tab" onclick="showSection('examples')">Examples</div>
+            <div class="nav-tab" onclick="showSection('prevention')">Prevention</div>
+            <div class="nav-tab" onclick="showSection('demo')">Interactive Demo</div>
+        </div>
+        
+        <div id="intro" class="content-section active">
+            <h2>What is SQL Injection?</h2>
+            <p>SQL Injection (SQLi) is a code injection technique that attackers use to interfere with the queries your application makes to its database. It's one of the most common web application vulnerabilities.</p>
+            
+            <div class="warning-box">
+                <strong>⚠️ Impact:</strong> SQL injection can allow attackers to:
+                <ul>
+                    <li>Bypass authentication</li>
+                    <li>Steal sensitive data</li>
+                    <li>Modify or delete data</li>
+                    <li>Gain administrative access</li>
+                    <li>Compromise the entire server</li>
+                </ul>
+            </div>
+            
+            <h3>Why It Happens</h3>
+            <p>SQL injection occurs when:</p>
+            <ul>
+                <li>User input is directly concatenated into SQL queries</li>
+                <li>Input is not properly validated or sanitized</li>
+                <li>Developers don't use parameterized queries</li>
+                <li>Error messages reveal database structure</li>
+            </ul>
+            
+            <h3>Common Targets</h3>
+            <div class="list-item">
+                <strong>Login Forms:</strong> Authentication bypass
+            </div>
+            <div class="list-item">
+                <strong>Search Boxes:</strong> Data extraction
+            </div>
+            <div class="list-item">
+                <strong>User Input Fields:</strong> Data manipulation
+            </div>
+            <div class="list-item">
+                <strong>URL Parameters:</strong> Direct query manipulation
+            </div>
+        </div>
+        
+        <div id="how-it-works" class="content-section">
+            <h2>How SQL Injection Works</h2>
+            <p>SQL injection works by inserting malicious SQL code into input fields that are later used in database queries without proper validation.</p>
+            
+            <h3>The Basic Concept</h3>
+            <p>Consider a simple login query:</p>
+            
+            <div class="code-block vulnerable">
+// Vulnerable Code
+$query = "SELECT * FROM users WHERE username = '" . $username . "' AND password = '" . $password . "'";
+            </div>
+            
+            <p>If an attacker enters: <code>admin' OR '1'='1</code></p>
+            
+            <div class="code-block">
+// Resulting Query
+SELECT * FROM users WHERE username = 'admin' OR '1'='1' AND password = '...'
+            </div>
+            
+            <p>Since '1'='1' is always true, the query returns all users, bypassing authentication!</p>
+            
+            <h3>Types of SQL Injection</h3>
+            <div class="info-box">
+                <strong>1. In-band SQLi:</strong> Most common, uses same channel for attack and data gathering
+                <br><br>
+                <strong>2. Blind SQLi:</strong> No direct data returned, attacker infers data from responses
+                <br><br>
+                <strong>3. Out-of-band SQLi:</strong> Uses different channels to exfiltrate data
+            </div>
+        </div>
+        
+        <div id="examples" class="content-section">
+            <h2>Vulnerable Code Examples</h2>
+            
+            <h3>Example 1: Login Bypass</h3>
+            <div class="code-block vulnerable">
+// VULNERABLE - PHP Example
+$username = $_POST['username'];
+$password = $_POST['password'];
+
+$query = "SELECT * FROM users WHERE username = '$username' AND password = '$password'";
+$result = mysqli_query($conn, $query);
+
+// Attacker input: admin' OR '1'='1' --
+// This bypasses authentication
+            </div>
+            
+            <h3>Example 2: Data Extraction</h3>
+            <div class="code-block vulnerable">
+// VULNERABLE - Search Function
+$search = $_GET['search'];
+$query = "SELECT * FROM products WHERE name LIKE '%$search%'";
+
+// Attacker input: ' UNION SELECT username, password FROM users --
+// This extracts user credentials
+            </div>
+            
+            <h3>Example 3: Data Deletion</h3>
+            <div class="code-block vulnerable">
+// VULNERABLE - Delete Function
+$id = $_GET['id'];
+$query = "DELETE FROM users WHERE id = $id";
+
+// Attacker input: 1 OR 1=1
+// This deletes all users
+            </div>
+            
+            <h3>Secure Versions</h3>
+            <div class="code-block secure">
+// SECURE - Using Prepared Statements
+$stmt = $conn->prepare("SELECT * FROM users WHERE username = ? AND password = ?");
+$stmt->bind_param("ss", $username, $password);
+$stmt->execute();
+$result = $stmt->get_result();
+            </div>
+        </div>
+        
+        <div id="prevention" class="content-section">
+            <h2>Prevention Techniques</h2>
+            
+            <h3>1. Use Parameterized Queries (Prepared Statements)</h3>
+            <div class="success-box">
+                <strong>✓ Best Practice:</strong> Always use prepared statements with parameterized queries
+            </div>
+            <div class="code-block secure">
+// PHP with PDO
+$stmt = $pdo->prepare('SELECT * FROM users WHERE email = :email');
+$stmt->execute(['email' => $email]);
+
+// Python with SQLite
+cursor.execute("SELECT * FROM users WHERE username = ?", (username,))
+
+// Java with JDBC
+String query = "SELECT * FROM users WHERE username = ?";
+PreparedStatement stmt = connection.prepareStatement(query);
+stmt.setString(1, username);
+            </div>
+            
+            <h3>2. Input Validation</h3>
+            <div class="code-block secure">
+// Validate input format
+if (!preg_match('/^[a-zA-Z0-9_]+$/', $username)) {
+    die("Invalid username format");
+}
+
+// Whitelist allowed values
+$allowed_sort = ['name', 'date', 'price'];
+$sort = $_GET['sort'];
+if (!in_array($sort, $allowed_sort)) {
+    $sort = 'name'; // Default value
+}
+            </div>
+            
+            <h3>3. Use ORM Frameworks</h3>
+            <div class="code-block secure">
+// Using ORM (Example: Django)
+User.objects.filter(username=username, password=password)
+
+// Using ORM (Example: Hibernate)
+CriteriaBuilder cb = session.getCriteriaBuilder();
+CriteriaQuery<User> cq = cb.createQuery(User.class);
+            </div>
+            
+            <h3>4. Principle of Least Privilege</h3>
+            <div class="info-box">
+                <strong>Database User Permissions:</strong>
+                <ul>
+                    <li>Don't use root/admin accounts for application connections</li>
+                    <li>Grant only necessary permissions (SELECT, INSERT, etc.)</li>
+                    <li>Separate read and write users when possible</li>
+                    <li>Restrict access to sensitive tables</li>
+                </ul>
+            </div>
+            
+            <h3>5. Additional Security Measures</h3>
+            <ul>
+                <li>Enable error handling (don't show database errors to users)</li>
+                <li>Use Web Application Firewall (WAF)</li>
+                <li>Regular security audits and penetration testing</li>
+                <li>Keep database and application updated</li>
+                <li>Implement rate limiting</li>
+            </ul>
+        </div>
+        
+        <div id="demo" class="content-section">
+            <h2>Interactive Demo (Safe Simulation)</h2>
+            <p>This demo simulates SQL injection in a safe environment. No real database is used.</p>
+            
+            <div class="demo-box">
+                <h3>Login Simulation</h3>
+                <p>Try to bypass this login using SQL injection techniques!</p>
+                
+                <label>Username:</label>
+                <input type="text" id="demoUsername" class="demo-input" placeholder="Enter username">
+                
+                <label>Password:</label>
+                <input type="text" id="demoPassword" class="demo-input" placeholder="Enter password">
+                
+                <button class="demo-btn" onclick="simulateLogin()">Login</button>
+                <button class="demo-btn" onclick="resetDemo()">Reset</button>
+                
+                <div id="demoResult" class="demo-result"></div>
+                
+                <div class="info-box" style="margin-top: 20px;">
+                    <strong>Hints:</strong>
+                    <ul>
+                        <li>Try: <code>admin' OR '1'='1</code></li>
+                        <li>Try: <code>' OR '1'='1' --</code></li>
+                        <li>Try: <code>admin' #</code></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="sql-injection.js"></script>
+</body>
+</html>
